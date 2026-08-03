@@ -69,6 +69,7 @@ Sentinel/
 - Accept multiple agent connections
 - Store metrics in PostgreSQL
 - REST API using Gin
+- Web dashboard UI served at `/`
 - Repository pattern
 - Docker support
 
@@ -144,7 +145,7 @@ Stores monitored service information.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/health` | Health check |
+| GET | `/` | Web dashboard UI |
 | GET | `/servers` | List all registered servers |
 | GET | `/servers/:id/stats` | Latest system statistics |
 | GET | `/servers/:id/services` | Latest monitored services |
@@ -171,12 +172,20 @@ This starts:
 - HQ Server
 - Agent
 
+When the stack is ready, open the dashboard at `http://localhost:8080/`.
+
 ## Running Without Docker
 
 ### Run HQ
 
 ```bash
 go run ./hq
+```
+
+Then open the dashboard in a browser:
+
+```bash
+open http://localhost:8080/
 ```
 
 ### Run Agent
