@@ -57,6 +57,7 @@ const setServerDetails = (serverId) => {
 };
 
 const refreshDashboard = () => {
+  document.getElementById('detailSubtitle').textContent = 'Refreshing dashboard...';
   fetch(`${apiBase}/servers`)
     .then((res) => res.json())
     .then((servers) => {
@@ -84,8 +85,9 @@ const refreshDashboard = () => {
         row.addEventListener('click', () => setServerDetails(row.dataset.serverId));
       });
 
-      if (servers.length > 0 && !selectedServer) {
-        setServerDetails(servers[0].server_id);
+      if (servers.length > 0) {
+        const serverToSelect = selectedServer || servers[0].server_id;
+        setServerDetails(serverToSelect);
       }
     })
     .catch(() => {
@@ -96,4 +98,5 @@ const refreshDashboard = () => {
 window.addEventListener('load', () => {
   document.getElementById('refreshButton').addEventListener('click', refreshDashboard);
   refreshDashboard();
+  setInterval(refreshDashboard, 10000);
 });
