@@ -1,45 +1,92 @@
 package main
 
 import (
-	"fmt"
+	"context"
 	"log"
+	"os"
 	"time"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+
+	pb "sentinel/proto"
 )
 
 func main() {
-	log.Println("Starting Sentinel Agent...")
+	log.Println("Starting Sentinel Agent Daemon...")
 
-	// Target services to monitor (e.g., cron, docker, postgres, code, etc.)
+	serverID, err := os.Hostname()
+	if err != nil {
+		serverID = "agent-node-01"
+	}
+
 	targetServices := []string{"cron", "docker", "postgres", "code"}
+	hqAddress := "localhost:50051"
 
-	// Run metric collection loop every 5 seconds
-	ticker := time.NewTicker(5 * time.Second)
-	defer ticker.Stop()
+	for {
+		log.Printf("Attempting to connect to HQ at %s...\n", hqAddress)
 
-	for range ticker.C {
-		sysMetrics, err := CollectSystemMetrics()
+		conn, err := grpc.Dial(
+			hqAddress,
+			grpc.WithTransportCredentials(insecure.NewCredentials()),
+			grpc.WithBlock(),
+			grpc.WithTimeout(3*time.Second),
+		)
+
 		if err != nil {
-			log.Printf("Error collecting system metrics: %v\n", err)
+			log.Printf("Failed to connect to HQ: %v. Retrying in 5 seconds...\n", err)
+			time.Sleep(5 * time.Second)
 			continue
 		}
 
-		svcMetrics, err := CollectServiceMetrics(targetServices)
+		client := pb.NewMonitorServiceClient(conn)
+		stream, err := client.StreamMetrics(context.Background())
 		if err != nil {
-			log.Printf("Error collecting service metrics: %v\n", err)
+			log.Printf("Failed to create metrics stream: %v. Retrying in 5 seconds...\n", err)
+			conn.Close()
+			time.Sleep(5 * time.Second)
 			continue
 		}
 
-		// Print collected data to console
-		fmt.Println("-------------------------------------------")
-		fmt.Printf("Timestamp: %d\n", time.Now().Unix())
-		fmt.Printf("CPU Usage: %.2f%%\n", sysMetrics.CpuUsagePercent)
-		fmt.Printf("RAM Used: %d MB / Total: %d MB\n", sysMetrics.MemoryUsed/(1024*1024), sysMetrics.MemoryTotal/(1024*1024))
-		fmt.Printf("Disk Used: %d GB / Total: %d GB\n", sysMetrics.DiskUsed/(1024*1024*1024), sysMetrics.DiskTotal/(1024*1024*1024))
+		log.Println("Successfully connected to HQ. Streaming metrics...")
 
-		fmt.Println("Monitored Services:")
-		for _, svc := range svcMetrics {
-			fmt.Printf("  - %s | Running: %v | CPU: %.2f%% | RAM: %d MB\n",
-				svc.Name, svc.IsRunning, svc.CpuUsagePercent, svc.MemoryUsed/(1024*1024))
+		ticker := time.NewTicker(5 * time.Second)
+		streamFailed := false
+
+		for range ticker.C {
+			sysMetrics, err := CollectSystemMetrics()
+			if err != nil {
+				log.Printf("Error collecting system metrics: %v\n", err)
+				continue
+			}
+
+			svcMetrics, err := CollectServiceMetrics(targetServices)
+			if err != nil {
+				log.Printf("Error collecting service metrics: %v\n", err)
+				continue
+			}
+
+			report := &pb.MetricReport{
+				ServerId:  serverID,
+				Timestamp: time.Now().Unix(),
+				System:    sysMetrics,
+				Services:  svcMetrics,
+			}
+
+			if err := stream.Send(report); err != nil {
+				log.Printf("Error streaming metrics to HQ: %v. Reconnecting...\n", err)
+				streamFailed = true
+				break
+			}
+
+			log.Println("Metrics successfully streamed to HQ.")
+		}
+
+		ticker.Stop()
+		conn.Close()
+
+		if streamFailed {
+			time.Sleep(2 * time.Second)
 		}
 	}
 }

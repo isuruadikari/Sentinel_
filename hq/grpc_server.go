@@ -32,9 +32,11 @@ func (s *server) StreamMetrics(stream pb.MonitorService_StreamMetricsServer) err
 			return err
 		}
 
+		log.Printf("Received metrics from Server ID: %s", report.ServerId)
+
 		// Save incoming metric stream to PostgreSQL database
 		if err := db.SaveMetricReport(report); err != nil {
-			log.Printf("Error saving metrics to DB: %v\n", err)
+			log.Printf("[DB ERROR] Failed to save metrics: %v\n", err)
 		} else {
 			log.Printf("[DB STORED] Server ID: %s | CPU: %.2f%% | RAM Used: %d MB\n",
 				report.ServerId,
