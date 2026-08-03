@@ -1,0 +1,23 @@
+# Go compiled binaries
+*.exe
+*.exe-debug
+*.elf
+*.dylib
+*.so
+*.a
+
+# Architecture specific extensions
+bin/
+agent/agent
+hq/hq
+
+# OS specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# IDE / Editor configuration
+.idea/
+.vscode/
