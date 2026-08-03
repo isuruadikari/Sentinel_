@@ -13,6 +13,7 @@ FROM alpine:latest
 WORKDIR /root/
 COPY --from=builder /app/hq-server .
 COPY --from=builder /app/hq/db/schema.sql ./hq/db/schema.sql
+COPY --from=builder /app/hq/static ./hq/static
 
 EXPOSE 50051 8080
 CMD ["./hq-server"]

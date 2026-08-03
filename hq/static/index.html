@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sentinel Monitoring Dashboard</title>
+<link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+<div class="scan-overlay" aria-hidden="true"></div>
+
+<div class="page-shell">
+<header class="page-header">
+<div class="brand-block">
+<span class="eyebrow">Live telemetry</span>
+<h1>Sentinel<span class="brand-dot">.</span></h1>
+<p class="subtitle">Watching every server and service, in real time.</p>
+</div>
+<button id="refreshButton" class="refresh-button">
+<span class="refresh-icon" aria-hidden="true"></span>
+Refresh
+</button>
+</header>
+
+<div class="pulse-strip" aria-hidden="true">
+<span class="pulse-track">
+<span class="pulse-sweep"></span>
+</span>
+</div>
+
+<section class="summary-grid">
+<article class="summary-card">
+<span class="summary-label">Total Servers</span>
+<span id="totalServers" class="summary-value">0</span>
+</article>
+<article class="summary-card">
+<span class="summary-label">Online</span>
+<span id="onlineServers" class="summary-value accent-signal">0</span>
+</article>
+<article class="summary-card">
+<span class="summary-label">Last Update</span>
+<span id="lastUpdate" class="summary-value summary-value--small">--</span>
+</article>
+</section>
+
+<section class="card">
+<div class="section-header">
+<div>
+<span class="eyebrow">Fleet</span>
+<h2>Servers</h2>
+</div>
+</div>
+<table class="table">
+<thead>
+<tr>
+<th>Server</th>
+<th>Status</th>
+<th>Last Seen</th>
+</tr>
+</thead>
+<tbody id="serverTableBody"></tbody>
+</table>
+</section>
+
+<section class="card details-panel">
+<div class="section-header">
+<div>
+<span class="eyebrow">Diagnostics</span>
+<h2 id="detailHeader">Select a server</h2>
+</div>
+<p id="detailSubtitle">Fetching metrics and service state…</p>
+</div>
+
+<div class="stats-grid">
+<div class="stat-card">
+<span class="stat-label">CPU</span>
+<span id="cpuValue" class="stat-value">--</span>
+</div>
+<div class="stat-card">
+<span class="stat-label">Memory Used</span>
+<span id="memoryValue" class="stat-value">--</span>
+</div>
+<div class="stat-card">
+<span class="stat-label">Disk Used</span>
+<span id="diskValue" class="stat-value">--</span>
+</div>
+<div class="stat-card">
+<span class="stat-label">Last Report</span>
+<span id="reportValue" class="stat-value">--</span>
+</div>
+</div>
+
+<div class="service-table-wrapper">
+<h3>Services</h3>
+<table class="table service-table">
+<thead>
+<tr>
+<th>Service</th>
+<th>Status</th>
+<th>CPU</th>
+<th>Memory</th>
+</tr>
+</thead>
+<tbody id="serviceTableBody"></tbody>
+</table>
+</div>
+</section>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

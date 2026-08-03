@@ -3,6 +3,8 @@ package main
 import (
 	"log"
 	"net/http"
+	"os"
+	"path/filepath"
 
 	"github.com/gin-gonic/gin"
 
@@ -13,6 +15,42 @@ import (
 func StartRESTServer(port string) {
 	gin.SetMode(gin.ReleaseMode)
 	router := gin.Default()
+
+	execPath, err := os.Executable()
+	if err != nil {
+		execPath = os.Args[0]
+	}
+	execDir := filepath.Dir(execPath)
+	currentDir, err := os.Getwd()
+	if err != nil {
+		currentDir = "."
+	}
+
+	candidates := []string{
+		filepath.Join(execDir, "hq", "static"),
+		filepath.Join(execDir, "static"),
+		filepath.Join(execDir, "..", "hq", "static"),
+		filepath.Join(execDir, "..", "static"),
+		filepath.Join(currentDir, "hq", "static"),
+		filepath.Join(currentDir, "static"),
+	}
+
+	var staticDir string
+	for _, candidate := range candidates {
+		if _, err := os.Stat(candidate); err == nil {
+			staticDir = candidate
+			break
+		}
+	}
+
+	if staticDir == "" {
+		log.Fatalf("Static assets directory not found. Tried: %v", candidates)
+	}
+
+	router.Static("/static", staticDir)
+	router.GET("/", func(c *gin.Context) {
+		c.File(filepath.Join(staticDir, "index.html"))
+	})
 
 	// GET /servers - List all connected servers & status
 	router.GET("/servers", func(c *gin.Context) {
