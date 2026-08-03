@@ -7,15 +7,14 @@ import (
 
 	"google.golang.org/grpc"
 
+	"sentinel/hq/db"
 	pb "sentinel/proto"
 )
 
-// Server structure implementing gRPC MonitorService
 type server struct {
 	pb.UnimplementedMonitorServiceServer
 }
 
-// StreamMetrics receives real-time metric streams from Agents
 func (s *server) StreamMetrics(stream pb.MonitorService_StreamMetricsServer) error {
 	log.Println("New Agent client connected to gRPC stream...")
 
@@ -33,17 +32,19 @@ func (s *server) StreamMetrics(stream pb.MonitorService_StreamMetricsServer) err
 			return err
 		}
 
-		// Print incoming metrics to HQ console for verification
-		log.Printf("[HQ RECEIVED] Server ID: %s | CPU: %.2f%% | RAM Used: %d MB | Services Monitored: %d\n",
-			report.ServerId,
-			report.System.CpuUsagePercent,
-			report.System.MemoryUsed/(1024*1024),
-			len(report.Services),
-		)
+		// Save incoming metric stream to PostgreSQL database
+		if err := db.SaveMetricReport(report); err != nil {
+			log.Printf("Error saving metrics to DB: %v\n", err)
+		} else {
+			log.Printf("[DB STORED] Server ID: %s | CPU: %.2f%% | RAM Used: %d MB\n",
+				report.ServerId,
+				report.System.CpuUsagePercent,
+				report.System.MemoryUsed/(1024*1024),
+			)
+		}
 	}
 }
 
-// StartGRPCServer initializes and runs the gRPC listener on the given port
 func StartGRPCServer(port string) {
 	lis, err := net.Listen("tcp", port)
 	if err != nil {
