@@ -1,0 +1,52 @@
+{
+	"info": {
+		"_postman_id": "sentinel-api-collection",
+		"name": "Sentinel Monitoring System API",
+		"description": "API collection for testing Sentinel HQ REST endpoints.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Get All Servers",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/servers",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["servers"]
+				}
+			}
+		},
+		{
+			"name": "Get Server System Stats",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/servers/Isurus-MacBook-Air.local/stats",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["servers", "Isurus-MacBook-Air.local", "stats"]
+				}
+			}
+		},
+		{
+			"name": "Get Monitored Services Status",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/servers/Isurus-MacBook-Air.local/services",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["servers", "Isurus-MacBook-Air.local", "services"]
+				}
+			}
+		}
+	]
+}
