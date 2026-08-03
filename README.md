@@ -203,16 +203,6 @@ curl http://localhost:8080/servers/{id}/stats
 curl http://localhost:8080/servers/{id}/services
 ```
 
-## Future Improvements
-
-- TLS / mTLS for gRPC communication
-- JWT authentication
-- Alerting system
-- Real-time dashboard
-- Metric retention policies
-- Horizontal scaling
-- Agent-side buffering during network failures
-
 ## Author
 
 Isuru Adikari
